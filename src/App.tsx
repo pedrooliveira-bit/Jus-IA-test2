@@ -151,6 +151,7 @@ export default function App() {
   const [currentView, setCurrentView] = useState<'home' | 'conversation'>('home');
   const [activeConversationId, setActiveConversationId] = useState<number | null>(null);
   const [isNewConversation, setIsNewConversation] = useState(true);
+  const [responseType, setResponseType] = useState('Resposta essencial');
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const plusMenuRef = useRef<HTMLDivElement>(null);
@@ -196,6 +197,7 @@ export default function App() {
     setIsNewConversation(true);
     setCurrentView('home');
     setInputText('');
+    setResponseType('Resposta essencial');
   };
 
   const handleSubmit = () => {
@@ -390,6 +392,8 @@ export default function App() {
                 setIsRecording={setIsRecording}
                 plusMenuRef={plusMenuRef}
                 onSubmit={handleSubmit}
+                onResponseTypeChange={setResponseType}
+                responseType={responseType}
               />
 
               {/* Suggestions */}
@@ -452,6 +456,8 @@ export default function App() {
               setIsRaioXOpen={setIsRaioXOpen}
               isNewConversation={isNewConversation}
               activeConversationId={activeConversationId}
+              responseType={responseType}
+              setResponseType={setResponseType}
             />
           </motion.div>
           <AnimatePresence>

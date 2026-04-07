@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Plus,
@@ -23,6 +23,8 @@ interface ChatInputProps {
   setIsRecording: (recording: boolean) => void;
   plusMenuRef: React.RefObject<HTMLDivElement>;
   onSubmit?: () => void;
+  onResponseTypeChange?: (type: string) => void;
+  responseType?: string;
 }
 
 export function ChatInput({
@@ -35,13 +37,27 @@ export function ChatInput({
   isRecording,
   setIsRecording,
   plusMenuRef,
-  onSubmit
+  onSubmit,
+  onResponseTypeChange,
+  responseType = 'Resposta essencial'
 }: ChatInputProps) {
+  
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fundamentarRef = useRef<HTMLDivElement>(null);
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
   const [isFundamentarOpen, setIsFundamentarOpen] = useState(false);
-  const [profundidade, setProfundidade] = useState('Resposta completa');
+  const profundidade = responseType || 'Resposta essencial';
+
+  const getPlaceholder = () => {
+    if (profundidade === 'Resposta essencial') {
+      return 'Insira documentos jurídicos, faça perguntas sobre casos, ou continue de onde parou...';
+    } else if (profundidade === 'Resposta objetiva') {
+      return 'Faça perguntas mais curtas e tenha respostas mais diretas';
+    } else if (profundidade === 'Resposta completa') {
+      return 'Explore respostas mais completas com a base de dados do Jusbrasil.';
+    }
+    return 'Insira documentos jurídicos, faça perguntas sobre casos, ou continue de onde parou...';
+  };
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -77,7 +93,7 @@ export function ChatInput({
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={isPesquisaActive ? "Explore respostas mais completas com a base de dados do Jusbrasil." : "Insira documentos jurídicos, faça perguntas sobre casos, ou continue de onde parou..."}
+          placeholder={isPesquisaActive ? "Explore respostas mais completas com a base de dados do Jusbrasil." : getPlaceholder()}
           className="w-full resize-none outline-none text-slate-800 text-[14px] min-h-[24px] max-h-[168px] overflow-y-auto bg-transparent leading-relaxed px-1 relative z-10 placeholder:text-slate-500 custom-scrollbar"
           rows={1}
         />
@@ -121,39 +137,29 @@ export function ChatInput({
 
             {/* Profundidade da resposta Button/Chip */}
             <div className="relative" ref={fundamentarRef}>
-              {isPesquisaActive ? (
-                <div className="flex items-center gap-2 px-3 h-9 bg-[#F1F5F9] rounded-lg font-semibold text-[14px] text-slate-800">
-                  <button 
-                    onClick={() => setIsFundamentarOpen(!isFundamentarOpen)}
-                    className="hover:text-slate-600 transition-colors"
-                  >
-                    {profundidade}
-                  </button>
-                  <button 
-                    onClick={() => {
-                      setIsPesquisaActive(false);
-                      setProfundidade('Resposta objetiva');
-                    }}
-                    className="text-slate-500 hover:text-slate-700 ml-1 flex items-center justify-center"
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-              ) : (
+              <div className="flex items-center gap-2 px-3 h-9 bg-[#F1F5F9] rounded-lg font-semibold text-[14px] text-slate-800 relative group cursor-pointer hover:bg-blue-100 transition-colors">
                 <button 
-                  onClick={() => setIsFundamentarOpen(!isFundamentarOpen)}
-                  className="flex items-center gap-2 px-3 h-9 border border-slate-300 rounded-lg transition-all font-semibold text-[14px] text-slate-700 hover:bg-slate-50"
+                  onClick={() => {
+                    console.log('Clicked dropdown button, current isOpen:', isFundamentarOpen);
+                    setIsFundamentarOpen(!isFundamentarOpen);
+                  }}
+                  className="flex-1 text-left hover:text-slate-600 transition-colors w-full"
                 >
-                  <span>{profundidade}</span>
+                  {profundidade}
                 </button>
-              )}
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-2 bg-slate-800 text-white text-[12px] rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-lg text-center leading-tight">
+                  Escolha o nível de detalhamento da sua resposta
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-800" />
+                </div>
+              </div>
 
               <FundamentarPesquisaDropdown 
                 isOpen={isFundamentarOpen} 
                 onClose={() => setIsFundamentarOpen(false)} 
                 onSave={(p) => {
-                  setProfundidade(p);
-                  setIsPesquisaActive(true);
+                  if (onResponseTypeChange) {
+                    onResponseTypeChange(p);
+                  }
                   setIsFundamentarOpen(false);
                 }}
                 initialProfundidade={profundidade}

@@ -20,6 +20,8 @@ interface ConversationViewProps {
   setIsRaioXOpen: (open: boolean) => void;
   isNewConversation?: boolean;
   activeConversationId?: number | null;
+  responseType?: string;
+  setResponseType?: (type: string) => void;
 }
 
 export function ConversationView({
@@ -36,13 +38,33 @@ export function ConversationView({
   setIsBuildOpen,
   setIsRaioXOpen,
   isNewConversation = true,
-  activeConversationId
+  activeConversationId,
+  responseType = 'Resposta essencial',
+  setResponseType
 }: ConversationViewProps) {
   const [showSimulated, setShowSimulated] = useState(isNewConversation);
+  const [localResponseType, setLocalResponseType] = useState(responseType);
 
   useEffect(() => {
     setShowSimulated(isNewConversation);
   }, [isNewConversation]);
+
+  useEffect(() => {
+    setLocalResponseType(responseType);
+  }, [responseType]);
+
+  const handleResponseTypeChange = (newType: string) => {
+    console.log('ConversationView handleResponseTypeChange called with:', newType);
+    setLocalResponseType(newType);
+    if (setResponseType) {
+      console.log('Calling parent setResponseType with:', newType);
+      setResponseType(newType);
+    }
+  };
+
+  React.useEffect(() => {
+    console.log('useEffect in ConversationView, handleResponseTypeChange is:', handleResponseTypeChange);
+  }, [handleResponseTypeChange]);
 
   const isPetition = activeConversationId === 100;
 
@@ -76,7 +98,11 @@ export function ConversationView({
           {isPetition ? (
             <PetitionResponse setIsBuildOpen={setIsBuildOpen} setIsRaioXOpen={setIsRaioXOpen} />
           ) : showSimulated ? (
-            <SimulatedResponse setIsBuildOpen={setIsBuildOpen} setIsRaioXOpen={setIsRaioXOpen} />
+            <SimulatedResponse 
+              setIsBuildOpen={setIsBuildOpen} 
+              setIsRaioXOpen={setIsRaioXOpen}
+              responseType={localResponseType}
+            />
           ) : (
             <div className="flex flex-col gap-4 w-full text-slate-800">
               <div className="text-[12px] font-semibold text-slate-400">Resposta</div>
@@ -168,6 +194,8 @@ export function ConversationView({
             setIsRecording={setIsRecording}
             plusMenuRef={plusMenuRef}
             onSubmit={onSubmit}
+            onResponseTypeChange={handleResponseTypeChange}
+            responseType={localResponseType}
           />
         </div>
       </div>

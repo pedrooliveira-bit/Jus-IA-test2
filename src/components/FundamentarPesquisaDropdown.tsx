@@ -13,12 +13,12 @@ export function FundamentarPesquisaDropdown({
   isOpen, 
   onClose, 
   onSave, 
-  initialProfundidade = 'Resposta completa' 
+  initialProfundidade = 'Resposta essencial' 
 }: FundamentarPesquisaDropdownProps) {
   const options = [
-    { title: 'Resposta completa', desc: 'Inclui a análise do inteiro teor e trechos relevantes ao longo da decisão.' },
-    { title: 'Resposta objetiva', desc: 'Considera ementa, relatório, voto e os fundamentos centrais.' },
-    { title: 'Resposta Essencial', desc: 'Considera os pontos principais da decisão e os trechos mais relevantes.' }
+    { title: 'Resposta completa', desc: 'Entrega a análise mais completa para investigar o tema com profundidade.' },
+    { title: 'Resposta essencial', desc: 'Prioriza o que mais importa para entender o caso.' },
+    { title: 'Resposta objetiva', desc: 'Vai direto ao ponto para responder o que é central.' }
   ];
 
   return (
@@ -26,13 +26,16 @@ export function FundamentarPesquisaDropdown({
       {isOpen && (
         <>
           {/* Backdrop to close when clicking outside */}
-          <div className="fixed inset-0 z-[90]" onClick={onClose} />
+          <div 
+            className="fixed inset-0 z-[90]" 
+            onClick={onClose}
+          />
           
           <motion.div
             initial={{ opacity: 0, y: -10, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
-            className="absolute top-full left-0 mt-2 w-[320px] bg-white border border-slate-200 rounded-xl shadow-xl z-[100] overflow-hidden py-1"
+            className="absolute top-full left-0 mt-2 w-[320px] bg-white border border-slate-200 rounded-xl shadow-xl z-[101] overflow-hidden py-1"
           >
             {options.map((item) => (
               <button
